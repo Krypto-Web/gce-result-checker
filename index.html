@@ -2,6 +2,23 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- ===== Social media preview (Open Graph + Twitter Card) ===== -->
+    <meta property="og:title" content="WAECDIRECT ONLINE - RESULT CHECKER" />
+    <meta property="og:description" content="Check your WAEC result online. Results are for digital reference purposes only and must NOT be printed or presented in physical form." />
+    <meta property="og:image" content="images/result.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://waecdirect.org/" />
+    <meta property="og:site_name" content="WAECDIRECT ONLINE" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="WAECDIRECT ONLINE - RESULT CHECKER" />
+    <meta name="twitter:description" content="Check your WAEC result online. Results are for digital reference purposes only and must NOT be printed or presented in physical form." />
+    <meta name="twitter:image" content="images/result.png" />
+
     <title>WAECDIRECT ONLINE - RESULT CHECKER</title>
     <style type="text/css">
         /* ===== Original waecdirect.css inlined ===== */
@@ -278,7 +295,7 @@
         .style16 { font-size: 11px; font-family: Verdana, Arial, Helvetica, sans-serif }
         .style18 { font-size: 10px; color: #FFFFFF }
 
-        /* ===== New: checker overlay + result panel ===== */
+        /* ===== Checker overlay ===== */
         #checkerOverlay {
             display: none;
             position: fixed;
@@ -327,41 +344,7 @@
             color: #E9D772;
         }
 
-        #resultPanel {
-            display: none;
-            margin: 20px auto;
-            max-width: 820px;
-            padding: 20px;
-            background-color: #FFFFFF;
-            border: 2px solid #000148;
-            text-align: center;
-        }
-
-        #resultPanel .digital-warning {
-            background-color: #FFF3CD;
-            border: 1px solid #E9D772;
-            color: #000000;
-            font-family: Helvetica, Verdana, Arial, Geneva, sans-serif;
-            font-size: 12px;
-            font-weight: bold;
-            line-height: 18px;
-            padding: 12px 16px;
-            margin-bottom: 16px;
-            text-align: left;
-        }
-
-        #resultPanel .digital-warning strong {
-            color: #B00020;
-        }
-
-        #resultPanel img {
-            max-width: 100%;
-            height: auto;
-            border: 1px solid #ccc;
-            display: block;
-            margin: 0 auto;
-        }
-
+        /* ===== Error panel (inline, no warning) ===== */
         #errorPanel {
             display: none;
             margin: 20px auto;
@@ -376,15 +359,117 @@
             text-align: center;
         }
 
-        #errorPanel .digital-warning {
-            background-color: #FFF3CD;
-            border: 1px solid #E9D772;
-            color: #000000;
-            font-size: 12px;
-            line-height: 18px;
-            padding: 10px 14px;
-            margin-bottom: 14px;
-            text-align: left;
+        /* ===== Standalone result page ===== */
+        #resultPage {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            background-color: #FFFFFF;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #resultPage .result-page-inner {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+
+        #resultPage .result-page-header {
+            background-color: #000148;
+            color: #FFFFFF;
+            font-family: Helvetica, Verdana, Arial, Geneva, sans-serif;
+            font-size: 16px;
+            font-weight: bold;
+            padding: 14px 16px;
+            text-align: center;
+            border-radius: 6px 6px 0 0;
+        }
+
+        #resultPage .result-page-body {
+            border: 2px solid #000148;
+            border-top: none;
+            padding: 16px;
+            background-color: #FFFFFF;
+        }
+
+        /* RED, VERY VISIBLE warning */
+        #resultPage .digital-warning {
+            background-color: #D50000;
+            border: 4px solid #7F0000;
+            color: #FFFFFF;
+            font-family: Helvetica, Verdana, Arial, Geneva, sans-serif;
+            font-size: 15px;
+            font-weight: bold;
+            line-height: 1.5;
+            padding: 18px 16px;
+            margin-bottom: 18px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+        }
+
+        #resultPage .digital-warning .warning-title {
+            display: block;
+            font-size: 18px;
+            margin-bottom: 8px;
+            text-decoration: underline;
+        }
+
+        #resultPage .result-image-wrap {
+            text-align: center;
+        }
+
+        #resultPage .result-image-wrap img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #cccccc;
+            display: block;
+            margin: 0 auto;
+            border-radius: 4px;
+        }
+
+        #resultPage .result-page-footer {
+            margin-top: 14px;
+            padding: 10px;
+            background-color: #000148;
+            color: #FFFFFF;
+            font-family: Helvetica, Verdana, Arial, Geneva, sans-serif;
+            font-size: 11px;
+            text-align: center;
+            border-radius: 0 0 6px 6px;
+        }
+
+        /* Mobile friendly tweaks */
+        @media (max-width: 600px) {
+            #resultPage .result-page-inner {
+                padding: 10px;
+            }
+
+            #resultPage .result-page-header {
+                font-size: 14px;
+                padding: 12px;
+            }
+
+            #resultPage .digital-warning {
+                font-size: 13px;
+                padding: 14px 12px;
+            }
+
+            #resultPage .digital-warning .warning-title {
+                font-size: 15px;
+            }
+
+            #resultPage .result-page-body {
+                padding: 12px;
+            }
         }
     </style>
     <script type="text/javascript">
@@ -433,8 +518,8 @@
             }
 
             // Hide any previous result/error
-            document.getElementById("resultPanel").style.display = "none";
             document.getElementById("errorPanel").style.display = "none";
+            document.getElementById("resultPage").style.display = "none";
 
             // Show the 12-second checking overlay for EVERY call
             showCheckerOverlay();
@@ -446,7 +531,7 @@
             checkingTimer = setTimeout(function () {
                 hideCheckerOverlay();
                 if (isValidCredential(ExamNumber.value, ExamYear.value, ExamType.value, pin.value, serial.value)) {
-                    showResult();
+                    showResultPage();
                 } else {
                     showError();
                 }
@@ -469,20 +554,17 @@
             document.getElementById("checkerOverlay").style.display = "none";
         }
 
-        function showResult() {
-            var panel = document.getElementById("resultPanel");
-            panel.style.display = "block";
-            // Scroll to result
-            if (panel.scrollIntoView) {
-                panel.scrollIntoView({ behavior: "smooth", block: "start" });
-            }
+        function showResultPage() {
+            var page = document.getElementById("resultPage");
+            page.style.display = "block";
+            page.scrollTop = 0;
         }
 
         function showError() {
             var panel = document.getElementById("errorPanel");
             panel.style.display = "block";
             if (panel.scrollIntoView) {
-                panel.scrollIntoView({ behavior: "smooth", block: "start" });
+                panel.scrollIntoView({ behavior: "smooth", block: "center" });
             }
         }
     </script>
@@ -495,7 +577,7 @@
         <tr>
           <td width="100%" colspan="2">
             <img src="images/top.jpg" alt="WAEC logo" width="760" height="104"
-                 hspace="0" vspace="0" border="0" align="left" />
+                 hspace="0" vspace="0" border="0" align="left" style="max-width:100%;height:auto;" />
           </td>
         </tr>
         <tr>
@@ -618,22 +700,8 @@
         </tr>
       </table>
 
-      <!-- ===== Result panel (shown after 12s for valid credentials) ===== -->
-      <div id="resultPanel">
-        <div class="digital-warning">
-          <strong>IMPORTANT NOTICE:</strong> This result is provided for digital reference purposes only.
-          It must NOT be printed, converted to physical form, or presented as a physical document.
-          Any physical reproduction or presentation of this result is unauthorised and invalid.
-        </div>
-        <img src="images/result.png" alt="WAEC Result" />
-      </div>
-
-      <!-- ===== Error panel (shown after 12s for invalid credentials) ===== -->
+      <!-- ===== Error panel (no warning here) ===== -->
       <div id="errorPanel">
-        <div class="digital-warning">
-          <strong>IMPORTANT NOTICE:</strong> Results are provided for digital reference purposes only and
-          must NOT be printed or presented in physical form.
-        </div>
         Invalid credentials. Please check your Examination Number, Year, Type, PIN and Serial No and try again.
       </div>
 
@@ -645,7 +713,7 @@
     </td>
     <td width="14%" align="center" valign="middle">
       <a href="http://www.vatebra.com">
-        <img src="images/vatebra-logoblack.png" width="165" height="48" border="0" />
+        <img src="images/vatebra-logoblack.png" width="165" height="48" border="0" style="max-width:100%;height:auto;" />
       </a>
     </td>
   </tr>
@@ -657,6 +725,27 @@
     <div class="spinner"></div>
     <div class="checking-text">CHECKING RESULT...</div>
     <div class="checking-sub">Please wait, this may take a few seconds</div>
+  </div>
+</div>
+
+<!-- ===== Standalone result page (replaces checker page on success) ===== -->
+<div id="resultPage">
+  <div class="result-page-inner">
+    <div class="result-page-header">WAECDIRECT ONLINE - RESULT</div>
+    <div class="result-page-body">
+      <div class="digital-warning">
+        <span class="warning-title">DIGITAL REFERENCE ONLY — DO NOT PRINT</span>
+        This result is provided for digital reference purposes only.
+        It must NOT be printed, converted to physical form, or presented as a physical document.
+        Any physical reproduction or presentation of this result is unauthorised and invalid.
+      </div>
+      <div class="result-image-wrap">
+        <img src="images/result.png" alt="WAEC Result" />
+      </div>
+    </div>
+    <div class="result-page-footer">
+      Powered by Vatebra&nbsp;|&nbsp;WAEC Result Checker
+    </div>
   </div>
 </div>
 
