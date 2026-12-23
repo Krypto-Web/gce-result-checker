@@ -277,8 +277,141 @@
         .style14 { color: #FF0000; font-size: 14px }
         .style16 { font-size: 11px; font-family: Verdana, Arial, Helvetica, sans-serif }
         .style18 { font-size: 10px; color: #FFFFFF }
+
+        /* ===== New: checker overlay + result panel ===== */
+        #checkerOverlay {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 1, 72, 0.92);
+            color: #FFFFFF;
+            font-family: Helvetica, Verdana, Arial, Geneva, sans-serif;
+        }
+
+        #checkerOverlay .overlay-inner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .spinner {
+            margin: 0 auto 20px auto;
+            width: 56px;
+            height: 56px;
+            border: 6px solid rgba(255, 255, 255, 0.25);
+            border-top: 6px solid #E9D772;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #checkerOverlay .checking-text {
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        #checkerOverlay .checking-sub {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #E9D772;
+        }
+
+        #resultPanel {
+            display: none;
+            margin: 20px auto;
+            max-width: 820px;
+            padding: 20px;
+            background-color: #FFFFFF;
+            border: 2px solid #000148;
+            text-align: center;
+        }
+
+        #resultPanel .digital-warning {
+            background-color: #FFF3CD;
+            border: 1px solid #E9D772;
+            color: #000000;
+            font-family: Helvetica, Verdana, Arial, Geneva, sans-serif;
+            font-size: 12px;
+            font-weight: bold;
+            line-height: 18px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        #resultPanel .digital-warning strong {
+            color: #B00020;
+        }
+
+        #resultPanel img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ccc;
+            display: block;
+            margin: 0 auto;
+        }
+
+        #errorPanel {
+            display: none;
+            margin: 20px auto;
+            max-width: 600px;
+            padding: 20px;
+            background-color: #FDE8E8;
+            border: 2px solid #B00020;
+            color: #B00020;
+            font-family: Helvetica, Verdana, Arial, Geneva, sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        #errorPanel .digital-warning {
+            background-color: #FFF3CD;
+            border: 1px solid #E9D772;
+            color: #000000;
+            font-size: 12px;
+            line-height: 18px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            text-align: left;
+        }
     </style>
     <script type="text/javascript">
+        // The one valid credential set
+        var VALID = {
+            examNumber: "5353203661",
+            examYear: "2026",
+            examType: "NOV/DEC",
+            pin: "121131448131",
+            serial: "WRN248966325"
+        };
+
+        var CHECK_DURATION_MS = 12000;
+        var checkingTimer = null;
+
+        function trim(str, chars) {
+            return ltrim(rtrim(str, chars), chars);
+        }
+        function ltrim(str, chars) {
+            chars = chars || "\\s";
+            return str.replace(new RegExp("^[" + chars + "]+", "g"), "");
+        }
+        function rtrim(str, chars) {
+            chars = chars || "\\s";
+            return str.replace(new RegExp("[" + chars + "]+$", "g"), "");
+        }
+
         function test() {
             var ExamNumber = document.getElementById("txtExamNumber");
             var ExamYear = document.getElementById("drpExamYear");
@@ -299,25 +432,58 @@
                 return;
             }
 
-            var qrystr = '?ExamNumber=' + trim(ExamNumber.value)
-                + '&ExamYear=' + ExamYear.value
-                + '&serial=' + trim(serial.value)
-                + '&pin=' + trim(pin.value)
-                + '&ExamType=' + ExamType.value;
+            // Hide any previous result/error
+            document.getElementById("resultPanel").style.display = "none";
+            document.getElementById("errorPanel").style.display = "none";
 
-            window.open('DisplayResult.aspx' + qrystr, "", 'scrollbars,width=500,height=680');
+            // Show the 12-second checking overlay for EVERY call
+            showCheckerOverlay();
+
+            if (checkingTimer) {
+                clearTimeout(checkingTimer);
+            }
+
+            checkingTimer = setTimeout(function () {
+                hideCheckerOverlay();
+                if (isValidCredential(ExamNumber.value, ExamYear.value, ExamType.value, pin.value, serial.value)) {
+                    showResult();
+                } else {
+                    showError();
+                }
+            }, CHECK_DURATION_MS);
         }
 
-        function trim(str, chars) {
-            return ltrim(rtrim(str, chars), chars);
+        function isValidCredential(examNumber, examYear, examType, pin, serial) {
+            return trim(examNumber) === VALID.examNumber
+                && examYear === VALID.examYear
+                && examType === VALID.examType
+                && trim(pin) === VALID.pin
+                && trim(serial) === VALID.serial;
         }
-        function ltrim(str, chars) {
-            chars = chars || "\\s";
-            return str.replace(new RegExp("^[" + chars + "]+", "g"), "");
+
+        function showCheckerOverlay() {
+            document.getElementById("checkerOverlay").style.display = "block";
         }
-        function rtrim(str, chars) {
-            chars = chars || "\\s";
-            return str.replace(new RegExp("[" + chars + "]+$", "g"), "");
+
+        function hideCheckerOverlay() {
+            document.getElementById("checkerOverlay").style.display = "none";
+        }
+
+        function showResult() {
+            var panel = document.getElementById("resultPanel");
+            panel.style.display = "block";
+            // Scroll to result
+            if (panel.scrollIntoView) {
+                panel.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+        }
+
+        function showError() {
+            var panel = document.getElementById("errorPanel");
+            panel.style.display = "block";
+            if (panel.scrollIntoView) {
+                panel.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
         }
     </script>
 </head>
@@ -350,7 +516,7 @@
           <td valign="top" class="yellow">
             <table width="260" height="100%" border="0" cellspacing="0" cellpadding="0" align="left">
               <tr>
-                <form method="post" action="./" id="form1">
+                <form method="post" action="./" id="form1" onsubmit="return false;">
                   <td class="yellow" style="padding-top: 5px; padding-right: 20px; height: 250px;">
                     <p>Examination Number
                       <input id="txtExamNumber" maxlength="10" size="10" type="text" />
@@ -451,6 +617,26 @@
           </td>
         </tr>
       </table>
+
+      <!-- ===== Result panel (shown after 12s for valid credentials) ===== -->
+      <div id="resultPanel">
+        <div class="digital-warning">
+          <strong>IMPORTANT NOTICE:</strong> This result is provided for digital reference purposes only.
+          It must NOT be printed, converted to physical form, or presented as a physical document.
+          Any physical reproduction or presentation of this result is unauthorised and invalid.
+        </div>
+        <img src="images/result.png" alt="WAEC Result" />
+      </div>
+
+      <!-- ===== Error panel (shown after 12s for invalid credentials) ===== -->
+      <div id="errorPanel">
+        <div class="digital-warning">
+          <strong>IMPORTANT NOTICE:</strong> Results are provided for digital reference purposes only and
+          must NOT be printed or presented in physical form.
+        </div>
+        Invalid credentials. Please check your Examination Number, Year, Type, PIN and Serial No and try again.
+      </div>
+
     </td>
   </tr>
   <tr>
@@ -464,5 +650,15 @@
     </td>
   </tr>
 </table>
+
+<!-- ===== 12-second checking overlay ===== -->
+<div id="checkerOverlay">
+  <div class="overlay-inner">
+    <div class="spinner"></div>
+    <div class="checking-text">CHECKING RESULT...</div>
+    <div class="checking-sub">Please wait, this may take a few seconds</div>
+  </div>
+</div>
+
 </body>
 </html>
